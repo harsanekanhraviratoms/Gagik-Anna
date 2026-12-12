@@ -1,0 +1,1336 @@
+<!DOCTYPE 724677
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Գագիկ & Աննա - Հրավիրատոմս</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fbf5ea;
+            background-image: 
+                radial-gradient(circle at 50% 25%, rgba(255, 252, 245, 0.85) 0%, rgba(242, 228, 202, 0.55) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b5893e' stroke-width='1' stroke-opacity='0.18'%3E%3Cpath d='M60 8 C46 24, 46 42, 60 58 C74 42, 74 24, 60 8 Z'/%3E%3Cpath d='M60 112 C46 96, 46 78, 60 62 C74 78, 74 96, 60 112 Z'/%3E%3Cpath d='M8 60 C24 46, 42 46, 58 60 C42 74, 24 74, 8 60 Z'/%3E%3Cpath d='M112 60 C96 46, 78 46, 62 60 C78 74, 96 74, 112 60 Z'/%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Cpath d='M22 22 Q40 22 48 48 Q22 40 22 22 Z'/%3E%3Cpath d='M98 22 Q80 22 72 48 Q98 40 98 22 Z'/%3E%3Cpath d='M22 98 Q40 98 48 72 Q22 80 22 98 Z'/%3E%3Cpath d='M98 98 Q80 98 72 72 Q98 80 98 98 Z'/%3E%3C/g%3E%3C/svg%3E");
+            color: #3a2c16;
+            line-height: 1.6;
+            text-align: center;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* ՀՐԱՎԻՐԱՏՈՄՍԻ ԹԱՓԱՆՑԻԿ ՄՈՒՏՔԻ ԱՆԻՄԱՑԻԱ */
+        #invitationWrapper {
+            opacity: 0;
+            transform: scale(0.985);
+            transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        #invitationWrapper.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* 1. ՍԿԶԲՆԱԿԱՆ ՆԿԱՐԻ ԵՎ ՎԻԴԵՈՅԻ ԷԿՐԱՆ */
+        #videoIntroScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: #fbf5ea;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #videoIntroScreen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #coverPosterImg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            transition: opacity 0.45s ease;
+        }
+        #coverPosterImg.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #introVideo {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            display: block;
+            transition: filter 0.8s ease, transform 0.9s ease, opacity 0.8s ease;
+        }
+        #introVideo.blur-out {
+            filter: blur(16px) brightness(0.65);
+            transform: scale(1.06);
+            opacity: 0.35;
+        }
+
+        /* 2. ԼԵԶՎԻ ԸՆՏՐՈՒԹՅԱՆ ԷԿՐԱՆ (ՎԻԴԵՈՅԻ ԱՎԱՐՏԻՑ ՀԵՏՈ) */
+        #languageScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 30%, rgba(58, 44, 22, 0.9), rgba(20, 14, 5, 0.97)), url('https://i.postimg.cc/XYZJ1C8C/IMG-0805.jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 99998;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            padding: 24px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.8s ease, visibility 0.8s ease, transform 0.8s ease;
+            transform: scale(1.03);
+        }
+        #languageScreen.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+        #languageScreen.fade-away {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.04);
+        }
+
+        .lang-box {
+            background: rgba(25, 18, 9, 0.72);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 189, 111, 0.65);
+            border-radius: 24px;
+            padding: 40px 28px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+        .lang-question {
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 1.2px;
+            color: #e5bd6f;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+        .lang-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .lang-choice-btn {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: 1px solid #e5bd6f;
+            background: rgba(229, 189, 111, 0.14);
+            color: #fff4da;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .lang-choice-btn:hover, .lang-choice-btn:active {
+            background: #c9a054;
+            color: #1b1206;
+            font-weight: 600;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(201, 160, 84, 0.35);
+        }
+
+        /* ԱՈՒԴԻՈՅԻ ԿՈՃԱԿ */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            background-color: rgba(255, 244, 218, 0.92);
+            border: 1px solid #c9a054;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(181, 148, 91, 0.3);
+        }
+        .audio-control svg { width: 20px; height: 20px; fill: #a87e3b; }
+
+        section {
+            width: 100%;
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        /* ՆՈՐ ՆԱՂՇԱՅԻՆ ԲԱԺԱՆԻՉ */
+        .divider-ornament {
+            display: block;
+            width: 210px;
+            height: 36px;
+            margin: 0 auto 28px auto;
+            fill: none;
+            stroke: #a87e3b;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 1. HERO SECTION (ԱՋ ՈՒ ՁԱԽ ՀԵՌԱՎՈՐՈՒԹՅԱՄԲ) */
+        .hero-section {
+            padding: 28px 20px 40px 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero {
+            width: 100%;
+            max-width: 520px;
+            height: calc(100vh - 68px);
+            min-height: 520px;
+            padding: 0 24px 50px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.08), rgba(41, 31, 15, 0.84)), url('https://i.postimg.cc/XYZJ1C8C/IMG-0805.jpg');
+            background-size: cover;
+            background-position: center;
+            color: #ffffff;
+            border-radius: 24px;
+            border: 2px solid #c9a054;
+            box-shadow: 0 15px 35px rgba(168,126,59,0.25);
+        }
+
+        .hero-names {
+            font-size: 32px;
+            font-weight: 200;
+            letter-spacing: 4px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            color: #fff4da;
+            text-shadow: 0 3px 20px rgba(0,0,0,0.75);
+        }
+        .hero-date {
+            font-size: 16px;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 34px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            color: #e5bd6f;
+        }
+        .scroll-arrow { animation: bounce 2s infinite; cursor: pointer; }
+        .scroll-arrow svg { width: 24px; height: 24px; fill: #e5bd6f; }
+
+        /* 2. CALENDAR SECTION */
+        .calendar-section { padding: 80px 25px; }
+        .main-title { font-size: 24px; font-weight: 300; letter-spacing: 4px; margin-bottom: 25px; text-transform: uppercase; color: #705220; }
+        .invitation-p { font-size: 15px; font-weight: 300; max-width: 450px; margin: 0 auto 50px auto; color: #4a3c28; line-height: 2; letter-spacing: 0.5px; }
+        .month-title { font-size: 19px; font-weight: 400; letter-spacing: 3px; margin-bottom: 30px; color: #8a6932; text-transform: uppercase; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px 5px; max-width: 320px; margin: 0 auto; }
+        .weekday { font-size: 11px; font-weight: 500; color: #a8854c; text-transform: uppercase; padding-bottom: 5px; letter-spacing: 1px; }
+        .day { font-size: 13.5px; font-weight: 400; color: #3a2c16; display: flex; align-items: center; justify-content: center; height: 32px; position: relative; }
+        .wedding-day { font-weight: 700; color: #ffffff; z-index: 1; }
+        
+        .wedding-day::before {
+            content: ''; position: absolute; width: 38px; height: 38px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a87e3b'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+            background-size: contain; background-repeat: no-repeat; background-position: center; z-index: -1; transform: scale(1.4);
+            filter: drop-shadow(0 3px 8px rgba(168,126,59,0.5));
+        }
+
+        /* 3. TIMELINE SECTION */
+        .timeline-section {
+            position: relative;
+            padding: 100px 10px;
+            margin: 0 15px !important;
+            width: calc(100% - 30px) !important;
+            border-radius: 24px;
+            background-color: rgba(255, 250, 240, 0.55);
+            border: 2px solid #c9a054;
+            box-shadow: 0 10px 30px rgba(168,126,59,0.12);
+        }
+        .timeline-container { position: relative; max-width: 480px; margin: 0 auto; padding: 20px 0; }
+        .svg-track-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .svg-track-line { stroke: #a87e3b; stroke-width: 2px; stroke-dasharray: 6, 6; fill: none; opacity: 0.6; }
+        .moving-heart-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        
+        .animated-heart { fill: #a87e3b; filter: drop-shadow(0 2px 6px rgba(168,126,59,0.6)); }
+
+        .timeline-item { position: relative; width: 100%; display: flex; margin-bottom: 80px; z-index: 2; }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .item-left { justify-content: flex-start; text-align: left; padding-left: 20px; }
+        .item-right { justify-content: flex-end; text-align: right; padding-right: 20px; }
+        
+        .timeline-card { 
+            background: rgba(255, 253, 249, 0.96); 
+            padding: 22px; 
+            border-radius: 18px; 
+            max-width: 255px; 
+            box-shadow: 0 8px 25px rgba(168,126,59,0.15); 
+            border: 1px solid #c9a054; 
+        }
+        .time-label { font-size: 20px; font-weight: 500; color: #a87e3b; margin-bottom: 4px; letter-spacing: 1px; }
+        .event-title { font-size: 16px; font-weight: 600; color: #523b18; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .event-address { font-size: 13px; font-weight: 400; color: #5c4a33; line-height: 1.6; margin-bottom: 14px; }
+
+        .map-btn {
+            display: inline-block;
+            background-color: #a87e3b;
+            color: #ffffff;
+            padding: 8px 24px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(168,126,59,0.3);
+        }
+        .map-btn:active { background-color: #523b18; transform: scale(0.98); }
+
+        /* 4. COUNTDOWN SECTION */
+        .countdown-section { padding: 100px 20px 40px 20px; }
+        .countdown-bg {
+            width: 100%; max-width: 430px; margin: 0 auto; height: 290px;
+            background-image: linear-gradient(rgba(46, 35, 19, 0.42), rgba(28, 20, 9, 0.84)), url('https://i.postimg.cc/gcSG90rc/IMG-0813.jpg');
+            background-size: cover; background-position: center; border-radius: 24px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ffffff; padding: 20px;
+            box-shadow: 0 12px 35px rgba(168,126,59,0.3);
+            border: 2px solid #c9a054;
+        }
+        .countdown-title { font-size: 14px; font-weight: 400; letter-spacing: 2.5px; margin-bottom: 28px; text-transform: uppercase; color: #fff4da; }
+        .countdown-grid { display: flex; gap: 18px; }
+        .cd-box { display: flex; flex-direction: column; align-items: center; }
+        .cd-num { font-size: 32px; font-weight: 300; color: #e5bd6f; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .cd-dot { font-size: 26px; font-weight: 200; align-self: flex-start; margin-top: -4px; color: #e5bd6f; }
+        .cd-lbl { font-size: 11px; font-weight: 400; color: #f7f4eb; opacity: 0.9; margin-top: 6px; letter-spacing: 0.5px; }
+
+        /* 5. SLIDER SECTION (ՆԿԱՐԻ ԲԱՐՁՐՈՒԹՅԱՆ ՀԱՄԱՊԱՏԱՍԽԱՆ՝ ԱՌԱՆՑ ԿՏՐՎԵԼՈՒ) */
+        .slider-section {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            mix-blend-mode: normal !important;
+        }
+        .swiper {
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(168,126,59,0.25);
+            border: 2px solid #c9a054;
+        }
+        .swiper-slide {
+            padding: 8px;
+            height: auto !important;
+        }
+        .swiper-slide img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 18px;
+            filter: none !important;
+        }
+        .swiper-button-next, .swiper-button-prev {
+            color: #a87e3b !important;
+            filter: drop-shadow(0 2px 6px rgba(255,255,255,0.75));
+            transform: scale(0.65);
+        }
+        .swiper-pagination-bullet-active {
+            background: #a87e3b !important;
+        }
+
+        /* 6. REQUESTS SECTION */
+        .requests-content-area {
+            padding: 60px 20px 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .req-card { 
+            background-color: rgba(255, 253, 249, 0.96); 
+            width: 100%; 
+            max-width: 400px; 
+            padding: 50px 35px; 
+            border-radius: 24px; 
+            box-shadow: 0 15px 40px rgba(168,126,59,0.15); 
+            border: 1px solid #c9a054; 
+        }
+        .req-title { font-size: 22px; font-weight: 400; letter-spacing: 4px; margin-bottom: 30px; text-transform: uppercase; color: #705220; }
+        .req-p { font-size: 15px; font-weight: 400; color: #4a3c28; line-height: 2; margin-bottom: 25px; letter-spacing: 0.3px; }
+
+        /* RSVP ՀԱՐՑԱԹԵՐԹԻԿԻ ԲԱԺԻՆ */
+        .rsvp-section {
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .rsvp-card {
+            background-color: rgba(255, 253, 249, 0.96);
+            width: 100%;
+            max-width: 400px;
+            padding: 45px 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(168,126,59,0.15);
+            border: 1px solid #c9a054;
+            text-align: left;
+        }
+        .rsvp-title {
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            color: #705220;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #523b18;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            border: 1px solid #c9a054;
+            background-color: #fdfbf7;
+            border-radius: 12px;
+            color: #3a2c16;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .form-input:focus {
+            border-color: #a87e3b;
+            box-shadow: 0 0 8px rgba(168,126,59,0.2);
+        }
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #4a3c28;
+            cursor: pointer;
+            font-weight: 400;
+        }
+        .radio-label input {
+            accent-color: #a87e3b;
+            width: 18px;
+            height: 18px;
+        }
+        .submit-btn {
+            width: 100%;
+            background-color: #a87e3b;
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(168,126,59,0.3);
+            margin-top: 10px;
+            text-align: center;
+        }
+        .submit-btn:active {
+            background-color: #523b18;
+            transform: scale(0.98);
+        }
+
+        /* SIGNATURE & CONTACTS SECTION */
+        .footer-section { padding: 40px 25px 80px 25px; }
+        
+        .signature-inline-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            margin-bottom: 35px;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+        .signature-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #523b18;
+            letter-spacing: 1.5px;
+            font-style: italic;
+        }
+        .signature-heart {
+            width: 22px;
+            height: 22px;
+            fill: #a87e3b;
+            flex-shrink: 0;
+            animation: pulse 1.6s infinite ease-in-out;
+        }
+
+        .contacts-section {
+            padding: 35px 15px 25px 15px;
+            background-color: rgba(255, 253, 249, 0.85);
+            border-radius: 24px;
+            border: 2px dashed #c9a054;
+            box-shadow: 0 10px 30px rgba(168,126,59,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        
+        .contacts-grid {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+        .contact-item {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+        .contact-link {
+            color: #a87e3b;
+            text-decoration: none;
+            display: inline-block;
+            padding: 5px 0;
+        }
+        .contact-link:active { opacity: 0.6; }
+
+        /* ԴԻԶԱՅՆԵՐԱԿԱՆ ԲԼՈԿ */
+        .designer-box {
+            max-width: 100%;
+            width: 295px;
+            margin: 25px auto 0 auto;
+            padding: 22px 15px 15px 15px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fdfbf7 0%, #f5ecd7 100%);
+            border: 1px solid #c9a054;
+            box-shadow: 0 10px 25px rgba(168,126,59,0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .designer-box::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: rotate(45deg);
+            animation: shine 4s infinite linear;
+        }
+        .designer-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #a87e3b;
+            margin-bottom: 8px;
+            z-index: 2;
+        }
+        .designer-phone {
+            font-size: 15px;
+            font-weight: 600;
+            color: #523b18;
+            letter-spacing: 2px;
+            text-decoration: none;
+            z-index: 2;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+        .designer-phone:active { opacity: 0.6; }
+        
+        .designer-logo {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #c9a054;
+            z-index: 2;
+        }
+
+        .designer-socials {
+            display: flex;
+            gap: 15px;
+            margin-top: 12px;
+            z-index: 2;
+        }
+        .social-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: rgba(168, 126, 59, 0.1);
+            border-radius: 50%;
+            border: 1px solid rgba(168, 126, 59, 0.2);
+        }
+        .social-icon svg { width: 18px; height: 18px; fill: #a87e3b; }
+        .social-icon:active { background-color: #a87e3b; }
+        .social-icon:active svg { fill: #ffffff; }
+
+        @keyframes shine {
+            0% { transform: translate(-30%, -30%) rotate(45deg); }
+            100% { transform: translate(30%, 30%) rotate(45deg); }
+        }
+
+        /* ԱՆԻՄԱՑԻԱՆԵՐ */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. ՍԿԶԲՆԱԿԱՆ ՆԿԱՐԸ՝ ՍԵՂՄԵԼԻՍ ՄԻԱՆՈՒՄ Է ՎԻԴԵՈՆ ԱՆՁԱՅՆ -->
+    <div id="videoIntroScreen" onclick="startIntroSequence()">
+        <img id="coverPosterImg" src="https://i.postimg.cc/XN2Sp7ML/IMG-0829.jpg" alt="Հրավիրատոմս">
+        <video id="introVideo" muted playsinline preload="auto">
+            <source src="https://files.catbox.moe/q0fy9h.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- 2. ԼԵԶՎԻ ԸՆՏՐՈՒԹՅԱՆ ԷԿՐԱՆ (ՎԻԴԵՈՅԻ ԱՎԱՐՏԻՑ ՀԵՏՈ) -->
+    <div id="languageScreen">
+        <div class="lang-box">
+            <div class="lang-question">Ընտրեք լեզուն՝ հրավիրատոմսը բացելու համար<br>Выберите язык для открытия приглашения</div>
+            <div class="lang-buttons">
+                <button type="button" class="lang-choice-btn" onclick="openInvitationWithLanguage('hy')">Հայերեն</button>
+                <button type="button" class="lang-choice-btn" onclick="openInvitationWithLanguage('ru')">Русский</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ԱՈՒԴԻՈ -->
+    <audio id="weddingMusic" loop preload="auto">
+        <source src="https://files.catbox.moe/xxih25.m4a" type="audio/mp4">
+    </audio>
+
+    <div class="audio-control" onclick="toggleMusic()">
+        <svg id="musicIcon" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM4.3 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.03c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.3 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </div>
+
+    <!-- ՀՐԱՎԻՐԱՏՈՄՍԻ ԱՄԲՈՂՋԱԿԱՆ ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆԸ -->
+    <div id="invitationWrapper">
+
+        <!-- 1. HERO SECTION -->
+        <div class="hero-section">
+            <section class="hero">
+                <h1 class="hero-names" id="heroNames">Գագիկ և Աննա</h1>
+                <div class="hero-date" id="heroDate">30 / 01 / 2027</div>
+                <div class="scroll-arrow" onclick="scrollToNext()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+                    </svg>
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. CALENDAR SECTION -->
+        <section class="calendar-section" id="nextSection">
+            <div class="reveal">
+                <svg class="divider-ornament" viewBox="0 0 220 36" stroke-width="1.3">
+                    <path d="M12 18 C32 6, 52 30, 76 18 C90 11, 98 11, 110 18 C122 25, 130 25, 144 18 C168 6, 188 30, 208 18"/>
+                    <path d="M110 7 L119 18 L110 29 L101 18 Z"/>
+                    <circle cx="110" cy="18" r="2.5" fill="#a87e3b"/>
+                    <circle cx="76" cy="18" r="2" fill="#a87e3b"/>
+                    <circle cx="144" cy="18" r="2" fill="#a87e3b"/>
+                </svg>
+                
+                <h2 class="main-title" id="dearGuestsTitle">ՍԻՐԵԼԻ՛ ՀՅՈՒՐԵՐ</h2>
+                <p class="invitation-p" id="invitationText">
+                    Մենք ցանկանում ենք Ձեզ հետ կիսել մեր կյանքի կարևորագույն օրերից մեկը։ Մեծ սիրով հրավիրում ենք Ձեզ մեր հարսանյաց հանդիսությանը։
+                </p>
+                
+                <div class="month-title" id="monthTitle">Հունվար 2027</div>
+                
+                <div class="calendar-grid">
+                    <div class="weekday" id="wd1">Երկ</div>
+                    <div class="weekday" id="wd2">Երք</div>
+                    <div class="weekday" id="wd3">Չրք</div>
+                    <div class="weekday" id="wd4">Հնգ</div>
+                    <div class="weekday" id="wd5">Ուրբ</div>
+                    <div class="weekday" id="wd6">Շբթ</div>
+                    <div class="weekday" id="wd7">Կիր</div>
+
+                    <div class="day"></div><div class="day"></div><div class="day"></div><div class="day"></div>
+                    <div class="day">1</div><div class="day">2</div><div class="day">3</div>
+                    <div class="day">4</div><div class="day">5</div><div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div>
+                    <div class="day">11</div><div class="day">12</div><div class="day">13</div><div class="day">14</div><div class="day">15</div><div class="day">16</div><div class="day">17</div>
+                    <div class="day">18</div><div class="day">19</div><div class="day">20</div><div class="day">21</div><div class="day">22</div><div class="day">23</div><div class="day">24</div>
+                    <div class="day">25</div><div class="day">26</div><div class="day">27</div><div class="day">28</div><div class="day">29</div><div class="day wedding-day">30</div><div class="day">31</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TIMELINE SECTION -->
+        <section class="timeline-section" id="timelineSec">
+            <div class="timeline-container" id="timelineContainer">
+                
+                <svg class="svg-track-container">
+                    <path id="subwayTrack" class="svg-track-line" d="M 330 40 Q 150 110 250 180 T 250 320 T 250 460" />
+                </svg>
+
+                <svg class="moving-heart-svg">
+                    <g id="heartGroup">
+                        <path class="animated-heart" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" transform="scale(0.75) translate(-12, -12)"/>
+                    </g>
+                </svg>
+                
+                <div class="timeline-item item-right reveal">
+                    <div class="timeline-card">
+                        <div class="time-label">10:30</div>
+                        <div class="event-title" id="groomHouseTitle">Փեսայի տուն</div>
+                        <div class="event-address" id="groomHouseAddr">ք․ Գյումրի<br>Սպասում ենք ջերմ սիրով</div>
+                        <a href="https://yandex.ru/navi?whatshere%5Bzoom%5D=20&whatshere%5Bpoint%5D=43.836777,40.793623&si=9jafd3m6b3ry6j264kvmgcut28" target="_blank" class="map-btn map-label">Քարտեզ</a>
+                    </div>
+                </div>
+
+                <div class="timeline-item item-left reveal">
+                    <div class="timeline-card">
+                        <div class="time-label">11:00</div>
+                        <div class="event-title" id="brideHouseTitle">Հարսի տուն</div>
+                        <div class="event-address" id="brideHouseAddr">ք․ Գյումրի<br>Սպասում ենք ջերմ սիրով</div>
+                        <a href="https://yandex.ru/maps/-/CXsRaFoC" target="_blank" class="map-btn map-label">Քարտեզ</a>
+                    </div>
+                </div>
+
+                <div class="timeline-item item-right reveal">
+                    <div class="timeline-card">
+                        <div class="time-label">13:30</div>
+                        <div class="event-title" id="churchTitle">Եկեղեցի</div>
+                        <div class="event-address" id="churchAddr">Սուրբ Ամենափրկիչ եկեղեցի<br>ք․ Գյումրի</div>
+                        <a href="https://yandex.ru/navi/org/surb_amenaprkich_yekeghetsi/148823916870?si=q7m6xxvfg2ye9uc5wj0yxe46fg" target="_blank" class="map-btn map-label">Քարտեզ</a>
+                    </div>
+                </div>
+
+                <div class="timeline-item item-left reveal">
+                    <div class="timeline-card">
+                        <div class="time-label">16:30</div>
+                        <div class="event-title" id="restaurantTitle">Ռեստորան</div>
+                        <div class="event-address" id="restaurantAddr"><strong>Իմպերիալ</strong><br>ք․ Գյումրի</div>
+                        <a href="https://yandex.ru/navi/org/imperial/40818002988?si=q7m6xxvfg2ye9uc5wj0yxe46fg" target="_blank" class="map-btn map-label">Քարտեզ</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. COUNTDOWN SECTION -->
+        <section class="countdown-section">
+            <div class="reveal">
+                <svg class="divider-ornament" viewBox="0 0 220 36" stroke-width="1.3">
+                    <path d="M12 18 C32 6, 52 30, 76 18 C90 11, 98 11, 110 18 C122 25, 130 25, 144 18 C168 6, 188 30, 208 18"/>
+                    <path d="M110 7 L119 18 L110 29 L101 18 Z"/>
+                    <circle cx="110" cy="18" r="2.5" fill="#a87e3b"/>
+                </svg>
+                <div class="countdown-bg">
+                    <div class="countdown-title" id="countdownTitle">Մեր հարսանիքին մնացել է...</div>
+                    <div class="countdown-grid">
+                        <div class="cd-box"><span class="cd-num" id="days">-</span><span class="cd-lbl" id="lblDays">օր</span></div>
+                        <span class="cd-dot">:</span>
+                        <div class="cd-box"><span class="cd-num" id="hours">-</span><span class="cd-lbl" id="lblHours">ժամ</span></div>
+                        <span class="cd-dot">:</span>
+                        <div class="cd-box"><span class="cd-num" id="minutes">-</span><span class="cd-lbl" id="lblMinutes">րոպե</span></div>
+                        <span class="cd-dot">:</span>
+                        <div class="cd-box"><span class="cd-num" id="seconds">-</span><span class="cd-lbl" id="lblSeconds">վրկ</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SLIDER SECTION -->
+        <section class="slider-section reveal">
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide"><img src="https://i.postimg.cc/sgBXHhcD/IMG-0809.jpg" alt="Նկար 1"></div>
+                    <div class="swiper-slide"><img src="https://i.postimg.cc/Z59Rsdcy/IMG-0810.jpg" alt="Նկար 2"></div>
+                </div>
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </section>
+
+        <!-- 6. REQUESTS SECTION -->
+        <div class="requests-content-area">
+            <div class="req-card reveal">
+                <svg class="divider-ornament" viewBox="0 0 220 36" stroke-width="1.3" style="margin-bottom: 18px;">
+                    <path d="M12 18 C32 6, 52 30, 76 18 C90 11, 98 11, 110 18 C122 25, 130 25, 144 18 C168 6, 188 30, 208 18"/>
+                    <path d="M110 7 L119 18 L110 29 L101 18 Z"/>
+                    <circle cx="110" cy="18" r="2.5" fill="#a87e3b"/>
+                </svg>
+                
+                <h2 class="req-title" id="reqTitle">Խնդրանքներ</h2>
+                <p class="req-p" id="reqSub" style="font-weight: 600; margin-bottom: 15px; color: #a87e3b;">Ձեր հետ բերեք ՍԵՐ, ժպիտներ ու անսահման դրական էմոցիաներ 🤍</p>
+                <p class="req-p" id="reqBody" style="margin-bottom: 0;">Հարսի պարի և հրավառության ընթացքում խնդրում ենք ծնողներին ուշադիր լինել իրենց բալիկների նկատմամբ։</p>
+            </div>
+        </div>
+
+        <!-- RSVP ՀԱՐՑԱԹԵՐԹԻԿ -->
+        <div class="rsvp-section">
+            <div class="rsvp-card reveal">
+                <svg class="divider-ornament" viewBox="0 0 220 36" stroke-width="1.3" style="margin-bottom: 18px;">
+                    <path d="M12 18 C32 6, 52 30, 76 18 C90 11, 98 11, 110 18 C122 25, 130 25, 144 18 C168 6, 188 30, 208 18"/>
+                    <path d="M110 7 L119 18 L110 29 L101 18 Z"/>
+                    <circle cx="110" cy="18" r="2.5" fill="#a87e3b"/>
+                </svg>
+                <h2 class="rsvp-title" id="rsvpTitle">Հաստատել Ներկայությունը</h2>
+                
+                <form id="rsvpForm">
+                    <div class="form-group">
+                        <label class="form-label" for="guestName" id="lblName">Անուն, Ազգանուն</label>
+                        <input type="text" id="guestName" class="form-input" placeholder="Մուտքագրեք Ձեր անունը" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="lblAttendance">Կարո՞ղ եք ներկա գտնվել</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="Attendance" value="Այո, կգամ" checked onclick="toggleGuestCount(false)">
+                                <span id="optYes">Այո, կգամ</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="Attendance" value="Ցավոք, չեմ կարող" onclick="toggleGuestCount(true)">
+                                <span id="optNo">Ցավոք, չեմ կարող</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="guestCountGroup">
+                        <label class="form-label" for="guestCount" id="lblCount">Հյուրերի քանակը</label>
+                        <input type="number" id="guestCount" class="form-input" min="1" max="15" value="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="lblInvitedBy">Ում կողմից եք հրավիրված</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="InvitedBy" value="Փեսայի" checked>
+                                <span id="optGroom">Փեսայի կողմից</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="InvitedBy" value="Հարսի">
+                                <span id="optBride">Հարսի կողմից</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Ուղարկել պատասխանը</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SIGNATURE & CONTACTS SECTION -->
+        <section class="footer-section reveal">
+            <svg class="divider-ornament" viewBox="0 0 220 36" stroke-width="1.3">
+                <path d="M12 18 C32 6, 52 30, 76 18 C90 11, 98 11, 110 18 C122 25, 130 25, 144 18 C168 6, 188 30, 208 18"/>
+                <path d="M110 7 L119 18 L110 29 L101 18 Z"/>
+                <circle cx="110" cy="18" r="2.5" fill="#a87e3b"/>
+            </svg>
+            
+            <div class="signature-inline-container">
+                <span class="signature-text" id="signatureText">Սիրով՝ Գագիկ և Աննա</span>
+                <svg class="signature-heart" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <div class="contacts-section">
+                <div class="main-title" id="contactsTitle" style="font-size: 18px; margin-bottom: 25px; letter-spacing: 2px; color: #a87e3b; font-weight: 500;">Հետադարձ Կապ</div>
+                
+                <div class="contacts-grid">
+                    <div class="contact-item">
+                        <a href="tel:+37443232926" class="contact-link" id="phoneGagik">Գագիկ — +37443232926</a>
+                    </div>
+                    <div class="contact-item">
+                        <a href="tel:+37498907875" class="contact-link" id="phoneAnna">Աննա — +37498907875</a>
+                    </div>
+                </div>
+
+                <div class="designer-box">
+                    <div class="designer-title">Design by Grigoryan's Company</div>
+                    <a href="tel:+37495996999" class="designer-phone">095996999</a>
+                    <img src="https://i.postimg.cc/0j26pG2c/IMG-3117.jpg" alt="Grigoryan's Company Logo" class="designer-logo">
+                    
+                    <div class="designer-socials">
+                        <a href="https://www.instagram.com/grigoryans_production" target="_blank" class="social-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+        let currentLang = 'hy';
+        let videoStarted = false;
+        let languageScreenShown = false;
+        let invitationOpened = false;
+
+        const coverPosterImg = document.getElementById("coverPosterImg");
+        const introVideo = document.getElementById("introVideo");
+        const videoIntroScreen = document.getElementById("videoIntroScreen");
+        const languageScreen = document.getElementById("languageScreen");
+        const invitationWrapper = document.getElementById("invitationWrapper");
+        const audio = document.getElementById("weddingMusic");
+        const musicIcon = document.getElementById("musicIcon");
+
+        const translations = {
+            hy: {
+                pageTitle: "Գագիկ & Աննա - Հրավիրատոմս",
+                heroNames: "Գագիկ և Աննա",
+                dearGuestsTitle: "ՍԻՐԵԼԻ՛ ՀՅՈՒՐԵՐ",
+                invitationText: "Մենք ցանկանում ենք Ձեզ հետ կիսել մեր կյանքի կարևորագույն օրերից մեկը։ Մեծ սիրով հրավիրում ենք Ձեզ մեր հարսանյաց հանդիսությանը։",
+                monthTitle: "Հունվար 2027",
+                weekdays: ["Երկ", "Երք", "Չրք", "Հնգ", "Ուրբ", "Շբթ", "Կիր"],
+                groomHouseTitle: "Փեսայի տուն",
+                groomHouseAddr: "ք․ Գյումրի<br>Սպասում ենք ջերմ սիրով",
+                brideHouseTitle: "Հարսի տուն",
+                brideHouseAddr: "ք․ Գյումրի<br>Սպասում ենք ջերմ սիրով",
+                churchTitle: "Եկեղեցի",
+                churchAddr: "Սուրբ Ամենափրկիչ եկեղեցի<br>ք․ Գյումրի",
+                restaurantTitle: "Ռեստորան",
+                restaurantAddr: "<strong>Իմպերիալ</strong><br>ք․ Գյումրի",
+                mapBtn: "Քարտեզ",
+                countdownTitle: "Մեր հարսանիքին մնացել է...",
+                lblDays: "օր",
+                lblHours: "ժամ",
+                lblMinutes: "րոպե",
+                lblSeconds: "վրկ",
+                countdownStarted: "ՀԱՐՍԱՆԵԿԱՆ ՀԱՆԴԻՍՈՒԹՅՈՒՆԸ ՍԿՍՎԵԼ Է:",
+                reqTitle: "Խնդրանքներ",
+                reqSub: "Ձեր հետ բերեք ՍԵՐ, ժպիտներ ու անսահման դրական էմոցիաներ 🤍",
+                reqBody: "Հարսի պարի և հրավառության ընթացքում խնդրում ենք ծնողներին ուշադիր լինել իրենց բալիկների նկատմամբ։",
+                rsvpTitle: "Հաստատել Ներկայությունը",
+                lblName: "Անուն, Ազգանուն",
+                namePlaceholder: "Մուտքագրեք Ձեր անունը",
+                lblAttendance: "Կարո՞ղ եք ներկա գտնվել",
+                optYes: "Այո, կգամ",
+                optNo: "Ցավոք, չեմ կարող",
+                lblCount: "Հյուրերի քանակը",
+                lblInvitedBy: "Ում կողմից եք հրավիրված",
+                optGroom: "Փեսայի կողմից",
+                optBride: "Հարսի կողմից",
+                submitBtn: "Ուղարկել պատասխանը",
+                signatureText: "Սիրով՝ Գագիկ և Աննա",
+                contactsTitle: "Հետադարձ Կապ",
+                phoneGagik: "Գագիկ — +37443232926",
+                phoneAnna: "Աննա — +37498907875",
+                sentSuccess: "Ձեր պատասխանը հաջողությամբ ուղարկվեց։ Շնորհակալություն։",
+                sentError: "Ուղարկելիս սխալ տեղի ունեցավ։ Խնդրում ենք փորձել կրկին։",
+                netError: "Կապի սխալ։ Խնդրում ենք ստուգել ինտերնետ կապը։"
+            },
+            ru: {
+                pageTitle: "Гагик & Анна - Приглашение",
+                heroNames: "Гагик и Анна",
+                dearGuestsTitle: "ДОРОГИЕ ГОСТИ",
+                invitationText: "Мы хотим разделить с вами один из самых важных дней нашей жизни. С огромной любовью приглашаем вас на наше свадебное торжество.",
+                monthTitle: "Январь 2027",
+                weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+                groomHouseTitle: "Дом жениха",
+                groomHouseAddr: "г. Гюмри<br>Ждём вас с теплотой и любовью",
+                brideHouseTitle: "Дом невесты",
+                brideHouseAddr: "г. Гюмри<br>Ждём вас с теплотой и любовью",
+                churchTitle: "Церковь",
+                churchAddr: "Церковь Сурб Аменапркич<br>г. Гюмри",
+                restaurantTitle: "Ресторан",
+                restaurantAddr: "<strong>Империал</strong><br>г. Гюмри",
+                mapBtn: "Карта",
+                countdownTitle: "До нашей свадьбы осталось...",
+                lblDays: "дн",
+                lblHours: "ч",
+                lblMinutes: "мин",
+                lblSeconds: "сек",
+                countdownStarted: "СВАДЕБНОЕ ТОРЖЕСТВО НАЧАЛОСЬ!",
+                reqTitle: "Пожелания",
+                reqSub: "Принесите с собой ЛЮБОВЬ, улыбки и море положительных эмоций 🤍",
+                reqBody: "Во время танца невесты и фейерверка просим родителей внимательно следить за своими малышами.",
+                rsvpTitle: "Подтвердите Присутствие",
+                lblName: "Имя, Фамилия",
+                namePlaceholder: "Введите ваше имя и фамилию",
+                lblAttendance: "Сможете ли вы присутствовать?",
+                optYes: "Да, приду",
+                optNo: "К сожалению, не смогу",
+                lblCount: "Количество гостей",
+                lblInvitedBy: "От кого вы приглашены",
+                optGroom: "Со стороны жениха",
+                optBride: "Со стороны невесты",
+                submitBtn: "Отправить ответ",
+                signatureText: "С любовью, Гагик и Анна",
+                contactsTitle: "Контакты",
+                phoneGagik: "Гагик — +37443232926",
+                phoneAnna: "Анна — +37498907875",
+                sentSuccess: "Ваш ответ успешно отправлен. Спасибо!",
+                sentError: "Произошла ошибка при отправке. Пожалуйста, попробуйте снова.",
+                netError: "Ошибка соединения. Проверьте подключение к интернету."
+            }
+        };
+
+        function applyLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            const t = translations[lang];
+            document.title = t.pageTitle;
+            document.getElementById("heroNames").innerText = t.heroNames;
+            document.getElementById("dearGuestsTitle").innerText = t.dearGuestsTitle;
+            document.getElementById("invitationText").innerText = t.invitationText;
+            document.getElementById("monthTitle").innerText = t.monthTitle;
+
+            t.weekdays.forEach((dayName, idx) => {
+                document.getElementById("wd" + (idx + 1)).innerText = dayName;
+            });
+
+            document.getElementById("groomHouseTitle").innerText = t.groomHouseTitle;
+            document.getElementById("groomHouseAddr").innerHTML = t.groomHouseAddr;
+            document.getElementById("brideHouseTitle").innerText = t.brideHouseTitle;
+            document.getElementById("brideHouseAddr").innerHTML = t.brideHouseAddr;
+            document.getElementById("churchTitle").innerText = t.churchTitle;
+            document.getElementById("churchAddr").innerHTML = t.churchAddr;
+            document.getElementById("restaurantTitle").innerText = t.restaurantTitle;
+            document.getElementById("restaurantAddr").innerHTML = t.restaurantAddr;
+
+            document.querySelectorAll(".map-label").forEach(btn => {
+                btn.innerText = t.mapBtn;
+            });
+
+            document.getElementById("countdownTitle").innerText = t.countdownTitle;
+            document.getElementById("lblDays").innerText = t.lblDays;
+            document.getElementById("lblHours").innerText = t.lblHours;
+            document.getElementById("lblMinutes").innerText = t.lblMinutes;
+            document.getElementById("lblSeconds").innerText = t.lblSeconds;
+
+            document.getElementById("reqTitle").innerText = t.reqTitle;
+            document.getElementById("reqSub").innerText = t.reqSub;
+            document.getElementById("reqBody").innerText = t.reqBody;
+
+            document.getElementById("rsvpTitle").innerText = t.rsvpTitle;
+            document.getElementById("lblName").innerText = t.lblName;
+            document.getElementById("guestName").placeholder = t.namePlaceholder;
+            document.getElementById("lblAttendance").innerText = t.lblAttendance;
+            document.getElementById("optYes").innerText = t.optYes;
+            document.getElementById("optNo").innerText = t.optNo;
+            document.getElementById("lblCount").innerText = t.lblCount;
+            document.getElementById("lblInvitedBy").innerText = t.lblInvitedBy;
+            document.getElementById("optGroom").innerText = t.optGroom;
+            document.getElementById("optBride").innerText = t.optBride;
+            document.getElementById("submitBtn").innerText = t.submitBtn;
+
+            document.getElementById("signatureText").innerText = t.signatureText;
+            document.getElementById("contactsTitle").innerText = t.contactsTitle;
+            document.getElementById("phoneGagik").innerText = t.phoneGagik;
+            document.getElementById("phoneAnna").innerText = t.phoneAnna;
+
+            updateCountdown();
+        }
+
+        introVideo.muted = true;
+        introVideo.defaultMuted = true;
+        audio.load();
+
+        // Նկարի վրա սեղմելիս՝ նկարը անհետանում է և վիդեոն միանում է անձայն
+        function startIntroSequence() {
+            if (videoStarted) return;
+            videoStarted = true;
+
+            coverPosterImg.classList.add("hidden");
+            introVideo.muted = true;
+            introVideo.play().catch(function() {
+                showLanguageSelector();
+            });
+        }
+
+        // Երբ վիդեոն ավարտվում է՝ էկրանը մշուշվում է և բացվում է լեզուների ընտրությունը
+        introVideo.addEventListener("ended", function() {
+            introVideo.classList.add("blur-out");
+            showLanguageSelector();
+        });
+
+        function showLanguageSelector() {
+            if (languageScreenShown) return;
+            languageScreenShown = true;
+
+            videoIntroScreen.classList.add("hide");
+            languageScreen.classList.add("show");
+
+            setTimeout(() => {
+                videoIntroScreen.remove();
+            }, 850);
+        }
+
+        // Լեզուն ընտրելիս՝ միանում է երգը և թափանցիկ անիմացիայով բացվում է հրավիրատոմսը
+        function openInvitationWithLanguage(lang) {
+            if (invitationOpened) return;
+            invitationOpened = true;
+
+            applyLanguage(lang);
+
+            audio.currentTime = 0;
+            audio.play().then(() => {
+                setPlayingIcon(true);
+            }).catch(() => {
+                setPlayingIcon(false);
+            });
+
+            languageScreen.classList.add("fade-away");
+            invitationWrapper.classList.add("visible");
+
+            setTimeout(() => {
+                languageScreen.remove();
+                revealElements();
+                resizeTrack();
+                swiper.update();
+            }, 850);
+        }
+
+        function revealElements() {
+            if (!invitationOpened) return;
+            const reveals = document.querySelectorAll('.reveal');
+            const windowHeight = window.innerHeight;
+
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 20) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', revealElements);
+        window.addEventListener('load', revealElements);
+
+        var swiper = new Swiper(".mySwiper", {
+            loop: true,
+            autoHeight: true,
+            grabCursor: true,
+            speed: 900,
+            spaceBetween: 12,
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
+
+        function setPlayingIcon(isPlaying) {
+            if (isPlaying) {
+                musicIcon.innerHTML = `<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>`;
+            } else {
+                musicIcon.innerHTML = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM4.3 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.03c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.3 3zM12 4L9.91 6.09 12 8.18V4z"/>`;
+            }
+        }
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play().then(() => setPlayingIcon(true)).catch(() => {});
+            } else {
+                audio.pause();
+                setPlayingIcon(false);
+            }
+        }
+
+        function scrollToNext() {
+            document.getElementById("nextSection").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        const container = document.getElementById("timelineContainer");
+        const track = document.getElementById("subwayTrack");
+        const heartGroup = document.getElementById("heartGroup");
+
+        function resizeTrack() {
+            if (!container || !track) return;
+            const width = container.offsetWidth;
+            const height = container.offsetHeight;
+            const xRight = width * 0.75;
+            const xLeft = width * 0.25;
+            const step = height / 4;
+
+            const dPath = `
+                M ${xRight} 40 
+                C ${xLeft - 40} ${step * 0.7}, ${xLeft - 40} ${step * 1.3}, ${xLeft} ${step * 1.5}
+                C ${xRight + 40} ${step * 2.2}, ${xRight + 40} ${step * 2.8}, ${xRight} ${step * 3}
+                C ${xLeft - 40} ${step * 3.7}, ${xLeft - 40} ${step * 3.9}, ${xLeft} ${height - 30}
+            `;
+            track.setAttribute("d", dPath);
+        }
+
+        window.addEventListener("resize", resizeTrack);
+        window.addEventListener("load", resizeTrack);
+        resizeTrack();
+
+        window.addEventListener("scroll", () => {
+            if (!container || !track || !heartGroup) return;
+            const rect = container.getBoundingClientRect();
+            const viewHeight = window.innerHeight;
+            const startPoint = rect.top - viewHeight * 0.3;
+            const totalDistance = rect.height;
+            let progress = -startPoint / totalDistance;
+
+            if (progress < 0) progress = 0;
+            if (progress > 1) progress = 1;
+
+            const pathLength = track.getTotalLength();
+            const point = track.getPointAtLength(progress * pathLength);
+
+            if(point && point.x) {
+                heartGroup.setAttribute("transform", `translate(${point.x}, ${point.y})`);
+            }
+        }, { passive: true });
+
+        function updateCountdown() {
+            const weddingDate = new Date("January 30, 2027 10:30:00").getTime();
+            const now = new Date().getTime();
+            const diff = weddingDate - now;
+
+            if (diff <= 0) {
+                document.querySelector(".countdown-grid").innerHTML = `<div>${translations[currentLang].countdownStarted}</div>`;
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = String(days).padStart(2, '0');
+            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function toggleGuestCount(hide) {
+            const group = document.getElementById('guestCountGroup');
+            group.style.display = hide ? 'none' : 'block';
+        }
+
+        document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const botToken = '8774779785:AAFDU09TVTVa_50E_vyw1cujvDOHxqU-bDM'; 
+            const chatId = '-1004446846787'; 
+
+            const name = document.getElementById('guestName').value;
+            const attendance = document.querySelector('input[name="Attendance"]:checked').value;
+            const guestCount = document.getElementById('guestCount').value;
+            const invitedBy = document.querySelector('input[name="InvitedBy"]:checked').value;
+
+            let message = `🔔 *Նոր պատասխան հրավիրատոմսից (${currentLang.toUpperCase()})*\n\n`;
+            message += `👤 *Անուն/Ազգանուն:* ${name}\n`;
+            message += `❓ *Ներկայություն:* ${attendance}\n`;
+            if(attendance === "Այո, կգամ") {
+                message += `👥 *Հյուրերի քանակ:* ${guestCount}\n`;
+            }
+            message += `💌 *Ում կողմից:* ${invitedBy} կողմից`;
+
+            const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: message,
+                    parse_mode: 'Markdown'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert(translations[currentLang].sentSuccess);
+                    document.getElementById('rsvpForm').reset();
+                    toggleGuestCount(false);
+                } else {
+                    alert(translations[currentLang].sentError);
+                }
+            })
+            .catch(() => {
+                alert(translations[currentLang].netError);
+            });
+        });
+    </script>
+</body>
+</html>
